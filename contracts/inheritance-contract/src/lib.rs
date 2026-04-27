@@ -149,6 +149,8 @@ pub enum DataKey {
     WillFinalizedAt(u64, u32),        // (plan_id, version) -> u64 timestamp
     WillWitnesses(u64),               // plan_id -> Vec<Address>
     WitnessSignature(u64, Address),   // (plan_id, witness) -> u64 (signed_at)
+    TriggerConditions(u64),           // plan_id -> Vec<TriggerConfig>
+    LastActive(u64),                  // plan_id -> u64 (timestamp)
 }
 
 #[contracttype]
@@ -179,6 +181,26 @@ pub struct KycStatus {
 
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub enum TriggerCondition {
+    Time,
+    Inactivity,
+    Oracle,
+    Manual,
+    Health,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TriggerConfig {
+    pub condition: TriggerCondition,
+    pub time_trigger_date: u64,
+    pub inactivity_days: u32,
+    pub last_active_date: u64,
+    pub oracle_address: Option<Address>,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct InheritanceTriggerInfo {
     pub triggered_at: u64,
     pub loan_freeze_active: bool,
@@ -195,6 +217,19 @@ pub struct EmergencyAccessRecord {
     pub plan_id: u64,
     pub trusted_contact: Address,
     pub activated_at: u64,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TriggerConditionSetEvent {
+    pub plan_id: u64,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TriggerConditionMetEvent {
+    pub plan_id: u64,
+    pub condition: TriggerCondition,
 }
 
 // Events for beneficiary operations
